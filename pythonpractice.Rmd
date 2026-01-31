@@ -1,0 +1,935 @@
+---
+title: "R Notebook"
+output: html_notebook
+---
+
+This is an [R Markdown](http://rmarkdown.rstudio.com) Notebook. When you execute code within the notebook, the results appear beneath the code. 
+
+
+```{python}
+
+import numpy as np
+
+CREATING ARRAYS
+
+np.array([1, 2, 3, 4, 5])
+
+#add datatype
+np.array([1, 2, 3, 4, 5], dtype = 'float32')
+
+# nested lists result in multi-dimensional arrays
+np.array([range(i, i + 3) for i in [2, 4, 6]])
+
+# Create a length-10 integer array filled with zeros
+np.zeros(10, dtype = 'int')
+
+## Create a 3x5 floating-point array filled with ones
+np.ones((3, 5), dtype = 'float32')
+
+# Create a 3x5 array filled with 3.14
+np.full((3, 5), 3.14)
+
+Create an array filled with a linear sequence
+# Starting at 0, ending at 20, stepping by 2
+np.arange(0, 20, 2)
+
+# Create an array of five values evenly spaced between 0 and 1
+np.linspace(0, 1, 5)
+
+# Create a 3x3 array of uniformly distributed values between 0 and 1
+np.random.random((3, 3))
+
+# Create a 3x3 array of normally distributed random values
+# with mean 0 and standard deviation 1
+np.random.normal(0, 1, (3, 3))
+
+# Create a 3x3 array of random integers in the interval [0, 10)
+np.random.randint(0, 10, (3, 3))
+
+# Create a 3x3 identity matrix
+np.eye(3)
+
+# Create an uninitialized array of three integers
+# The values will be whatever happens to already exist at that memory location
+np.empty(3)
+
+#practice creating a matrix 
+mat= np.zeros((3, 3), dtype = 'int')
+mat[0, 0] = 3
+mat[0, 1] = 0
+mat[1, 1] = 3
+mat[2, 2] = 3
+mat
+
+Data types for numpy are same as C datatypes. Boolean is bool_, integer is int_ or int64, float is float_
+
+np.random.seed(0)  # seed for reproducibility
+
+x1 = np.random.randint(10, size=6)  # One-dimensional array 
+x2 = np.random.randint(10, size=(3, 4))  # Two-dimensional array
+x3 = np.random.randint(10, size=(3, 4, 5))  # Three-dimensional array
+#10 here represents the range from 0 to 9, generate a random integer.
+
+
+x1
+x2
+x3
+
+ARRAY ATTRIBUTES
+
+print(x3.ndim)
+print(x3.size)
+print(x3.shape)
+print(x3.itemsize)
+print(x3.dtype)
+
+ARRAY SLICING AND INDEXING like python lists
+
+x3[0, 0]
+x3[0,0] = 1
+x3
+
+x = np.arange(10)
+
+x[:5]  # first five elements
+x[5:]  # elements after index 5
+x[::2]  # every other element
+x[1::2]  # every other element, starting at index 1
+x[::-1]  # all elements, reversed
+
+#slicing multidimensional arrays
+
+x2
+x2[:2, :3]#first two rows and first three columns
+x2[:2, ::3]#first two rows, every third column
+x2[::-1, ::-1] #reversing the whole array
+
+#accessing rows or columns
+x2[:, 0]#get the first column
+x2[0, :]#get first row
+
+NOTE: arrays are mutable. If you access a piece of the array and make changes in it, the original array will also change. To bypass this, make a copy of the array needed using copy().
+
+
+#using reshape() 
+grid = np.arange(1, 10).reshape((3, 3))
+print(grid)
+
+x = np.array([1, 2, 3])
+x.reshape(3, 1) #convert to 3 rows and 1 column
+
+#joining arrays
+x = np.array([1, 2, 3])
+y = np.array([3, 2, 1])
+np.concatenate([x, y]) #joins them end to end
+
+grid = np.array([[1, 2, 3],
+                 [4, 5, 6]])
+                 
+# concatenate along the first axis
+np.concatenate([grid, grid])#joins them by stacking
+
+# concatenate along the second axis (zero-indexed)
+np.concatenate([grid, grid], axis=1)# joins them side by side
+
+#np.vstack and np.hstack are better for joining arrays of different dimensions
+np.vstack([grid, x])
+
+#np.split() splits the arrays into three pieces. The arguments give the splitting points. 
+x = [1, 2, 3, 99, 99, 3, 2, 1]
+x1, x2, x3 = np.split(x, [3, 5])
+print(x1, x2, x3)
+
+grid = np.arange(16).reshape((4, 4))
+upper, lower = np.vsplit(grid, [2])#split the grid in two parts, up and down
+left, right = np.hsplit(grid, [2])#split the grid into two parts, left and right
+
+VECTORIZED OPERATIONS/UFUNCS
+
+#Vectorized operations have much shorter run times than loops.
+#achieved using ufuncs. 
+#can perform all arithmetic, trigonometric, logarithmic operations using ufuncs.for example:
+x = np.arange(4)
+x*2
+x/2
+abs(x)
+np.exp(x)
+
+#output can be specified
+x = np.arange(5)
+y = np.empty(5)
+np.multiply(x, 10, out=y)
+print(y)
+
+x = np.arange(1, 6)
+np.add.reduce(x)#returns the sum of the array
+np.multiply.reduce(x)#returns the product of the array
+np.add.accumulate(x)#returns the array like this ([1, 3, 6, 10, 15])
+
+
+#np.min, np.max, and np.sum functions can calculate the minimum value, maximum value, and the sum of the array
+#use arrayname.min(axis = 0 ) to get the minimum value from each column and axis = 1 for row.
+#other aggregates: np.min, max, sum, prod, std, var, mean.
+
+BROADCASTING
+##Broadcasting allows binary ufuncs (e.g., addition, subtraction, multiplication, etc.) to be performed on arrays of different sizes.
+
+a = np.array([0, 1, 2])
+a+5
+
+M = np.ones((3, 3))
+M + a #Here the one-dimensional array a is stretched, or broadcast across the second dimension in order to match the shape of M.
+
+
+b = np.arange(3)[:,np.newaxis]
+a+b #adding a 1X3 array with a 3X1 array results in a 3X3 array thr broadcasting.
+
+
+M = np.ones((2, 3))
+a = np.arange(3)
+#We see by that the array a has fewer dimensions, so we pad it on the left with ones:
+a.shape -> (1, 3)
+a
+M+a
+#shapes have to match in dimensions for broadcasting to work. DO this by padding the smaller array and stretching. 
+
+
+#Ufuncs also work on Boolean data type on arrays of different dimensions.
+x = np.array([1, 2, 3, 4, 5])
+x<3 #returns T or F for every item in the array
+
+x = np.array([5, 0, 3, 3, 7, 9, 3, 5, 2, 4, 7, 6])
+x.reshape(3, 4)
+
+# how many values less than 6?
+np.count_nonzero(x < 6)
+#or
+np.sum(x < 6)
+
+# how many values less than 6 in each row?
+np.sum(x < 6, axis=1)
+
+# are there any values greater than 8?
+np.any(x > 8) #return T or F
+
+# are all values equal to 6?
+np.all(x == 6)#return T or F
+
+#more examples
+#print("Number days without rain:      ", np.sum(inches == 0))
+#print("Number days with rain:         ", np.sum(inches != 0))
+#print("Days with more than 0.5 inches:", np.sum(inches > 0.5))
+#print("Rainy days with < 0.2 inches  :", np.sum((inches > 0) & (inches < 0.2)))
+
+
+BOOLEAN MASkING OPERATION
+
+x[x<5] #returns a one-dimensional array filled with all the values that meet this condition
+
+#NOTE: Use & and | rather than 'and' and 'or' in Numpy operations
+
+FANCY INDEXING
+
+#it means passing an array of indices to access multiple array elements at once
+
+rand = np.random.RandomState(42)
+x = rand.randint(100, size=10)
+print(x)
+#If we want to access three elements, instead of 
+
+[x[3], x[7], x[2]]
+
+#we could:
+ind = [3, 7, 4]
+x[ind]
+
+#or this. The result will be in the shape of the index array.
+ind = np.array([[3, 7],
+                [4, 5]])
+x[ind]
+
+#examples of fancy indexing
+
+x = np.arange(12).reshape((3, 4))
+
+x[2, [2, 0, 1]] #get row 2, and values in the 2nd, 0th, and 1st column
+
+
+X[1:, [2, 0, 1]]#get rows 1 and 2 and values in the 2nd, 0th, and 1st column
+
+
+#You can also modify values using fancy indexing
+x = np.arange(10)
+i = np.array([2, 1, 8, 4])
+x[i] = 99
+print(x)
+
+#or you can use at()
+x = np.zeros(10)
+np.add.at(x, i, 1)
+print(x)
+
+
+SORTING
+
+use the np.sort() function to sort arrays
+you can even add the axis = 0 or 1 argument to sort rows and columns
+
+np.partition takes an array and a number K; the result is a new array with the smallest K values to the left of the partition, and the remaining values to the right, in arbitrary order:
+x = np.array([7, 2, 3, 1, 6, 5, 4])
+np.partition(x, 3)
+
+STRUCTURED ARRAYS
+
+name = ['Alice', 'Bob', 'Cathy', 'Doug']
+age = [25, 45, 37, 19]
+weight = [55.0, 85.5, 68.0, 61.5]
+# Use a compound data type for structured arrays
+data = np.zeros(4, dtype={'names':('name', 'age', 'weight'),
+                          'formats':(np.str_, int,np.float32)})
+print(data.dtype)
+
+data['name'] = name
+data['age'] = age
+data['weight'] = weight
+print(data)
+
+# Get the name from the last row
+data[-1]['name']
+
+# Get names where age is under 30
+data[data['age'] < 30]['name']
+
+
+```
+
+```{r}
+reticulate::py_require("pandas")
+```
+
+
+```{python}
+import pandas as pd
+
+SERIES
+
+Series act as a 1D array or a dictionary
+Basic Syntax:
+  
+SeriesName = pd.Series(data, index),
+
+where data can be a list, array, dictionary, a single number/character, and index is an optional function to make indices explicit.
+
+#example
+data = pd.Series([1, 2, 3], dtype = 'float64')
+data
+data.values #to call the values
+data.index #to call the indices
+
+#the indices can be used to call values 
+data[0]
+
+#Series indices can be anything, unlike in an array, such as strings:
+data = pd.Series([1, 2, 3, 4], index = ['a', 'b', 'c' , 'd'])
+data
+
+#Another example. Using a dictionary here:
+population_dict = {'California': 38332521,
+                   'Texas': 26448193,
+                   'New York': 19651127,
+                   'Florida': 19552860,
+                   'Illinois': 12882135}
+population = pd.Series(population_dict)
+population
+
+#Other operations on a series
+
+'a' in data 
+data.keys() #look at the index
+list(data.items()) #convert to a list
+data['e'] = 1.25#add to the series
+
+DATA SELECTION IN SERIES
+
+# slicing by explicit index
+data['a':'c'] 
+#NOTE HERE THAT THE FINAL INDEX 'c' IS INCLUDED WHEN USING EXPLICIT INDEX
+
+# slicing by implicit integer index
+data[0:2]
+
+# masking
+data[(data > 0.3) & (data < 0.8)]
+
+# fancy indexing
+data[['a', 'e']]
+
+Because series have both explicit index and implicit integer index, it can cause confusion, for instance, when using integer explicit index.
+
+So comes in loc and iloc
+
+data.loc[1:3]#loc always references the explicit index
+data.iloc[1:3] #iloc always references the implicit index
+
+
+------------------------------------------------
+
+DATAFRAMES
+
+Basic Syntax
+
+DFName = pd.DataFrame(data, columns = [columnnames], index = [rownames]),
+
+where data can be a single series, multiple series, a dictionary, multiple dictionaries, an array, and the last two arguments are optional.
+
+#Example
+
+area_dict = {'California': 423967, 'Texas': 695662, 'New York': 141297,
+             'Florida': 170312, 'Illinois': 149995}
+area = pd.Series(area_dict)
+area
+
+
+states = pd.DataFrame({'pop': population, 'area' :area})# here the data is in the form of a dict which contains two series.
+states
+
+#to get row names
+states.index
+#to get column names
+states.columns
+
+#More ways to construct dataframes
+
+pd.DataFrame(population, columns=['population'])# a single series
+
+# from a list of dictionary(ies)
+df = pd.DataFrame({
+"A": [1, 2, 3],
+"B": [4, 5, 6]
+})
+
+#from an array
+pd.DataFrame(np.random.rand(3, 2),
+             columns=['foo', 'bar'],
+             index=['a', 'b', 'c'])
+
+INDEX AS AN OBJECT
+
+Ind = pd.Index([2, 5, 7, 9])
+Ind
+
+Index objects are like arrays but they are immutable.Otherwise, you can index and slice them as usual.
+
+Ind[2]
+
+INDEX AS ORDERED SETS: INTERSECTIONS, UNIONS, DIFFERENCES
+
+indA = pd.Index([1, 3, 5, 7, 9])
+indB = pd.Index([2, 3, 5, 7, 11])
+
+indA & indB  # intersection, common items
+indA | indB  # union, items in one or the other
+indA ^ indB  # symmetric difference, items that are unique to each
+
+DATA SELECTION IN DATAFRAMES
+
+You can use 
+states['pop'] #to access the column data or individual series
+
+To add to the dataframe:
+states['density'] = states['pop'] / states['area']
+
+Similar to series
+#use loc to slice using explicit index:
+states.loc[:'Illinois', :'pop']
+
+#use iloc to slice using implicit index
+states.iloc[:3, :2]
+
+#Example combining masking and fancy  indexing
+data.loc[data.density > 100, ['pop', 'density']]
+
+#Example modifying dataframe
+data.iloc[0, 2] = 90
+
+
+UFUNCS IN PANDAS
+
+Ufuncs from numpy can be used with series and df
+For example:
+
+colors = pd.Series(['red', 'blue' ,'green'])
+tone = pd.Series([98, 99, 100 ])
+ab = pd.DataFrame({'colors':colors,'tones': tone})
+ab
+
+np.exp(ab['tones'])
+
+
+Any item for which one or the other does not have an entry is marked with NaN, or "Not a Number," which is how Pandas marks missing data
+
+A = pd.Series([2, 4, 6], index=[0, 1, 2])
+B = pd.Series([1, 3, 5], index=[1, 2, 3])
+A + B
+
+Calling A.add(B) is equivalent to calling A + B, but allows optional explicit specification of the fill value for any elements in A or B that might be missing:
+
+A.add(B, fill_value=0)
+
+You can perform binary operations within series and dfs or even between them while the indices are maintained. 
+
++	add()
+-	sub(), subtract()
+*	mul(), multiply()
+/	truediv(), div(), divide()
+//	floordiv()
+%	mod()
+** pow()
+
+MISSING DATA HANDLING
+
+Python uses NaN or None.
+NaN is a floating type data. Performing operations with a NaN yields only NaN.
+You cannot perform aggregations like sum() across an array with a None.
+
+
+OPERATING ON NULL VALUES
+
+isnull(): Generate a boolean mask indicating missing values
+notnull(): Opposite of isnull()
+dropna(): Return a filtered version of the data
+fillna(): Return a copy of the data with missing values filled or imputed
+
+
+#Examples
+data = pd.Series([1, np.nan, 'hello', None])
+data.isnull() #return booleans
+states.isnull()
+
+data[data.notnull()]# masking returns the array without the null values.
+
+data.dropna() #returns data without the nulls
+
+But drop.na used on the dataframe drops all the rows with any null in it.
+So we use how and thresh to refine the drops.
+
+The default is how='any', such that any row or column (depending on the axis keyword) containing a null value will be dropped. You can also specify how='all', which will only drop rows/columns that are all null values:
+  
+
+df = pd.DataFrame([[1,      np.nan, 2],
+                   [2,      3,      5],
+                   [np.nan, 4,      6]])
+
+
+df.dropna(axis='columns', how='all')#drop all columns where all values are null.
+df.dropna(axis='rows', thresh=3)#keep rows that have a minimum number of non-nulls
+
+data.fillna()#you can specify a single value to replace all Nulls.
+#or use forward fill 
+data.fillna(method = 'ffil')
+#or back fill
+data.fillna(method = 'bfil')
+
+#on dataframes, its best to specify the axis all which the nulls are filled. #axis = 1 means rows and 0 means columns.
+df.fillna(method='ffill', axis=1)
+
+df["A"].fillna(df["A"].mean())#fill NAs by mean of A
+
+df.fillna({'colname': 0}, inplace = TRUE)#setting inplace to true makes changes to the existing df instead of returning a new one
+BASICS 
+
+#read files
+df =pd.read_csv(filename and path)
+
+#write files
+df.to_csv(filename and path)
+
+
+df.head()#see first 5 rows
+df.tail()#see last 5 rows
+df.info()#overview
+df.describe()#basic stats
+df.sample(5)#give 5 sample rows
+df.columns#column names
+df.shape()
+df.dtypes()
+
+SUBSETTING COLUMNS
+
+df['colname1']#returns a series
+df[['colname1', 'colname2']]
+#If you don't put [] around the column name, it will return data in a series instead of a list.
+
+
+SELECTING DATA
+ 
+use loc for labels or iloc for positions or index
+
+df.iloc[:5, :5]
+df.loc[:, ['colname']]
+df[df.loc[boolean expression]
+df[df.loc[year>1990]]
+
+FILTERING 
+
+df[df["A"] > 2]
+df[(df["A"] > 2) & (df["B"] < 6)]
+df[df["A"].isin([1, 3, 5])]
+~df[df["A"].isin([1, 3, 5])]#adding the ~ means the opposite condition
+
+AGGREGATES
+df.sum()
+df['colname'].sum()
+df[colnames].agg(['min', 'max', 'sum'])
+
+count()	Total number of items
+first(), last()	First and last item
+mean(), median()	Mean and median
+min(), max()	Minimum and maximum
+std(), var()	Standard deviation and variance
+mad()	Mean absolute deviation
+prod()	Product of all items
+sum()	Sum of all items
+
+
+SUMMARIZING CATEGORICAL VARIABLES
+
+df['colname'].unique()#returns all the unique values in a column
+df['colname'].nunique()#returns the no. of unique values in a column
+df['colname'].value_counts()#returns all values with their counts
+
+GROUPBY
+
+df.groupby('group')['columnname(s)'].mean().reset_index() #return the mean of other columns after grouping by group #reset index is optional
+df.groupby("group").agg({
+"A": ["mean", "std"],
+"B": "sum"
+})
+
+MODIFYING COLUMNS 
+df["A"].map({1: "low", 2: "med", 3: "high"})#recodes
+df[newcolname]= df.colname/60 #add a new column
+
+#modifying an entry by filtering
+df.loc[df["colname"] == "certainvalue", "colname"] = "set_to_this"
+
+SORTING
+df.sort_values(by = 'colname', ascending = T or F)
+df.sort_index()
+
+RENAME 
+df = df.rename(columns={"A": "alpha"}, inplace = TRUE)
+
+DELETE 
+df = df.drop(columns=["B"])
+df = df.drop(index=[0])
+
+COMBINING DFS
+
+pd.merge(df1, df2, on="id", how="left" or "right")#keeps all rows from the specified df and merges only those rows from the second df that share info.
+pd.merge(df1, df2, on="id", how="inner")#keeps only rows that are in both dfs
+pd.merge(df1, df2, on="id", how="outer")#keeps rows that are in df or the other
+
+df1.join(df2)#joins based  on index
+
+pd.concat([df1, df2])  #used to stack or glue dfs together
+
+
+STRING OPERATIONS
+df["colname"].str.lower()
+df["colname"].str.contains("abc")
+df["colname"].str.replace("_", " ")
+df[df["colname"].str.startswith("A")]
+df[df["colname"].str.endswith("a")]
+
+DATE AND TIME
+df["date"] = pd.to_datetime(df["date"])
+df["year"] = df["date"].dt.year
+df["month"] = df["date"].dt.month
+df["weekday"] = df["date"].dt.day_name
+
+
+MULTIINDEX
+#construct a multiindex df
+df1 = df.set_index(['colname1', 'colname2']) # the dataframe will be indexed by two columns now. Multiindex can make it easier to see patterns or to pull out data in certain cases. 
+
+```
+
+```{r}
+reticulate::py_require("matplotlib")
+reticulate::py_install("seaborn")
+
+```
+
+```{python}
+import matplotlib.pyplot as plt
+plt.style.use("seaborn-v0_8")#use this style because it looks professional
+
+CREATING SIMPLE LINE FIGURES
+
+fig = plt.figure()#create an empty figure
+ax = plt.axes() #create the axes and the ticks
+
+Or Simply
+
+fig, ax = plt.subplots()# creates a simple x y axis.
+
+
+plt.show()# visualize the plot
+
+#to  add data points
+fig, ax = plt.subplots()
+x = [1, 2, 3, 4, 5, 6, 7]
+y = [20, 30, 60, 89, 67, 23, 90]
+plt.plot(x, y)#using plyplot interface
+
+#or recommended object oriented style
+ax.plot(x, y) #some line modification options
+plt.show()
+
+Here in the example above I used python lists to assign data to the axes. But the best practice is to use numpy arrays or to convert data objects into arrays.
+
+x1 = np.array([1, 2, 3, 4])
+y1 = np.array([2,4, 6, 8])
+ax.plot(x1, x2)
+
+#Or 
+ 
+x2 = np.asarray(x) 
+y2 = np.asarray(y)
+ax.plot(x2, y2,  color = 'blue', linestyle = 'dotted')
+plt.show()
+
+Line modifiction options:
+  1. color = 'colorname'
+  2. linestyle = 'solid', 'dashed' ,'dotted' 
+  3. linewidth = number
+  4. marker = '.' #what marks the datapoint
+  5. markersize = number
+  6. markerfacecolor = 'color'
+  
+Axis Labels
+ax.plot(x2, y2,  color = 'blue', linestyle = 'dotted')
+ax.set_xlabel("Numbers")
+ax.set_ylabel("alphabets")
+#can modify the font style by selecting fontsize and family and color etc.
+plt.show()
+
+Figure Label
+ax.set_title("plotting")#chart title
+#can modify the font style by selecting fontsize and family and color etc.
+
+Add text to figure
+ax.text(-2, 3, "tanvi")
+plt.show()
+
+Changing axes limits
+ax.set_xlim(-5, 5)
+ax.set_ylim(-9,9)
+ax.axis(xmin, xmax, ymin, ymax)
+
+THIS IS THE BEST OPTION
+ax.set(xlabel="X", ylabel="Y", title="Title", xlim, ylim)
+
+Legend
+ax.legend(loc='upper left', ncol = number of columns, frameon=False, title = 'title', labelspacing = 1)#optional arguments
+
+#There are a lot of cool arguments for legend. SOme example shadow =T, fancybox = T, borderpad = 1
+
+
+Ticks and Grids
+ax.grid(True)#grid showing in the background
+ax.set_xticks([0, 5, 10])#where should the ticks show
+ax.set_yticks([-1, 0, 5])
+ax.tick_params(axis="x", rotation=45)
+
+Saving figure
+plt.savefig("figure.png", dpi=300, bbox_inches="tight")
+
+
+Common plot types
+ax.plot(x, y) # line
+ax.scatter(x, y) # scatter
+ax.bar(categories, vals) # bar
+ax.hist(data, bins=20) # histogram
+ax.boxplot(data) # boxplot
+
+
+BAR CHARTS
+
+categories = ['grains', 'fruits', 'vegetables', 'proteins']
+values = np.array([10, 20, 40, 30])
+
+fig, ax = plt.subplots()
+ax.bar(categories, values, color = 'pink')
+ax.set(xlabel = 'Food categories', ylabel = "Percentage of Daily Diet", ylim = [0, 100])
+ax.errorbar(categories, values, yerr = 5, fmt = ".", ecolor = "black", elinewidth = 0.5, capsize = 4)
+plt.show()
+
+PIE CHART
+
+colors = ["red", "blue" ,"green", "pink"]
+
+fig, ax = plt.subplots()
+ax.pie(values, labels = categories, autopct = "%1.1f%%", colors = colors)
+#other optional arguments include explode to separate a slice of the pie and shadow = true
+plt.show()
+
+SCATTER PLOT
+
+
+ax.scatter(x, y, color, alpha, s)#alpha changes the transparency. Default is 1.0.# s stands for size. 
+
+x = np.array([1, 2, 3, 4, 5, 6, 7])
+y = np.array([20, 30, 60, 89, 67, 23, 90])
+
+x2 = x/2
+y2 = y/2
+
+fig, ax = plt.subplots()
+ax.scatter(x, y, color = "red", alpha = 0.5, s = 50, label = "class1")
+ax.scatter(x2, y2, color = "purple", alpha = 0.5, s = 50, label="class2")
+ax.set(xlabel, ylabel, title)
+ax.legend()
+plt.show()
+
+HISTOGRAMS
+
+#lets generate data
+
+scores = np.random.normal(80, 10, 100) #80 is the mean, 10 is the stdev, 100 is the size 
+
+fig, ax = plt.subplots()
+ax.hist(scores)
+plt.show()
+
+Some histogram attributes: bins=30, normed=True, alpha=0.5,
+         histtype='stepfilled', color='steelblue',
+         edgecolor='none'
+         
+Shortcut:
+
+att = dict(bins=30, normed=True, alpha=0.5,
+         histtype='stepfilled', color='steelblue',
+         edgecolor='none')
+         
+ax.hist(data, **att) #the double asterisk mean unpack the dictionary
+
+ERROR BARS
+ax.errorbar(x, y, yerr= [lower , upper], ecolor = 'grey', elinewidth = 2, capsize = 0 , fmt = 'o', )#yerr for vertical error bars and xerr for hortizonal and setting length, fmt for format which can be a character or none, 
+
+ADDING SUBPLOTS
+
+fig, axes = plt.subplots(1, 2)# creates two plots side by side, optional bool arguments sharex and sharey
+fig, axes = plt.subplots(2, 1)# creates two plots stacked
+fig, axes = plt.subplots(2, 2)# creates four plots in a 2x2 grid.
+
+#to add data, specify the row and column number first
+axes[0,0].plot(x, y)
+axes[0,1].plot()
+
+
+WORKING WITH DATAFRAMES
+df = pd.read_csv("filename")
+data = df['colname'].value_counts #store the frequency and the name of each item from the column
+
+then plot!
+call fig, ax 
+ax.bar(data.index, data.values, color, edgecolor)
+
+
+```
+
+
+
+```{r}
+reticulate::py_require("openpyxl")
+```
+
+
+
+```{python}
+import seaborn as sns
+import pandas as pd
+import openpyxl
+
+sns.set()
+
+Seaborn works best with dataframes
+
+df = pd.read_excel("C:/Users/tanvi/OneDrive/Desktop/Old sem/Conservation Bio/ListOf InvasiveSp.xlsx")
+print(df)
+df.columns
+SCATTER PLOTS/RELATIONSHIPS
+
+Syntax: 
+  sns.scatterplot(data=df, x="x", y="y", hue="group")#additional grouping by style = "colname" and size = "colname"
+  sns.lineplot(data=df, x="x", y="y", hue="group")
+
+Practical:
+  
+fig, axes = plt.subplots()
+sns.scatterplot(data = df, x= "No.", y ="Years", hue ="Habitat")
+plt.show()
+
+
+DISTRIBUTION
+
+Syntax:
+  sns.histplot(data=df, x="value")
+  sns.kdeplot(data=df, x="value")
+  sns.boxplot(data=df, x="group", y="value")
+  sns.violinplot(data=df, x="group", y="value"
+
+fig, axes = plt.subplots()
+sns.histplot(data = df, x = "Years")
+plt.show()
+
+
+CATEGORICAL SUMMARIES
+SYNTAX:
+  sns.barplot(data=df, x="group", y="value") # mean + CI by default
+  sns.pointplot(data=df, x="group", y="value"
+
+fig, axes = plt.subplots()
+sns.barplot(data = df, x = "Habitat", y = "IRvInvasive")
+plt.show()
+
+Barplots always plot the mean with the 95% CI. Can be turned off tho by setting errorbar = "none" or "sd" or "se"
+
+
+FACETGRID
+
+Syntax:
+  g = sns.FacetGrid(df, col="colname1", row="colname2")
+  g.map(sns.scatterplot, "x", "y")
+
+  sns.relplot(data=df, x="x", y="y", col="species")
+
+PAIRWISE PLOTS; VERY USEFUL
+
+Syntax:
+  
+  sns.pairplot(df, hue="group")
+
+fig, axes = plt.subplots(figsize = (6, 4))
+sns.pairplot(df, hue="Habitat")
+plt.show()
+
+
+REGRESSION AND TREND
+Syntax:
+  sns.regplot(data=df, x="x", y="y")
+  sns.lmplot(data=df, x="x", y="y", hue="group")
+  
+  
+  
+
+
+```
+
+
+
+
+
+
